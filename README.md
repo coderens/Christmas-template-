@@ -17,7 +17,7 @@ No packages, build command or server are required. Drafts stay in the current ta
 1. In **Message**, type the recipient’s name in the field marked `[name]`. The greeting, flower caption, teddy and final heart update together.
 2. Enter an optional sign-off. Leave it blank to hide it on both the letter and the last gift.
 3. Type your letter in the field marked `{message}`. Leave a blank line between paragraphs. Use `[name]` anywhere in the letter to insert the recipient’s name. Empty recipient and message fields keep their placeholders in the preview and saved template.
-4. Expand **Tree, flowers, teddy & heart** to change the heading, flower caption, and text on either heart. Both hearts use the recipient’s name when left blank. A short nickname works well on the teddy.
+4. Expand **Tree, flowers, teddy & heart** to change the heading, flower caption, and text on either heart. Both hearts use the recipient’s name when left blank. The teddy shows the name in uppercase stitches. For a long name, enter a short nickname in **Teddy’s heart**. This leaves the letter and final heart unchanged.
 5. Set the letter language to `fil` for Filipino or `en` for English. This helps screen readers. You supply the wording.
 
 ## 3. Choose the colors

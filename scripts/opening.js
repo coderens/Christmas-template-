@@ -18,6 +18,10 @@ function createOpening(screen, gifts, motion, palette, bearText) {
   const speck = Float32Array.from(depth, random);
   const glyphs = '.:+*ox%#8@MW=~-▉';
   const { paint: shadeColor, tint } = CardColors;
+  // The Violet preset keeps the hand-picked highlights from Christmas Surprise.
+  const violet = palette.accent.join() === '163,80,255';
+  const brown = palette.teddy.join() === '206,128,74';
+  const purple = palette.heart.join() === '139,39,252';
   const colors = [
     ...gifts.map(gift => gift.paper),
     ...gifts.map(gift => gift.ribbon),
@@ -35,15 +39,24 @@ function createOpening(screen, gifts, motion, palette, bearText) {
   // The plush gets its own colors, separate from the paper and confetti.
   const addInk = rgb => colors.push(rgb) - 1;
   const fur = addInk(palette.teddy);
-  const honey = addInk(tint(palette.teddy, 0.45));
+  const honey = addInk(brown ? [255, 197, 136] : tint(palette.teddy, 0.45));
   const cheek = addInk([255, 133, 162]);
-  const cream = addInk(tint(palette.teddy, 0.7));
+  const cream = addInk(brown ? [255, 222, 177] : tint(palette.teddy, 0.7));
   const cocoa = addInk([53, 26, 21]);
-  const velvet = addInk(palette.heart);
-  const trim = addInk(tint(palette.heart, 0.64));
+  const velvet = addInk(purple ? [151, 74, 246] : palette.heart);
+  const trim = addInk(purple ? [225, 177, 255] : tint(palette.heart, 0.64));
 
-  const sheet = document.createElement('canvas');
-  const type = sheet.getContext('2d');
+  // Match the middle present's original confetti without changing either other gift.
+  const teddyColors = violet ? colors.slice() : colors;
+  if (violet) {
+    teddyColors[6] = [196, 167, 251];
+    teddyColors[7] = [235, 219, 255];
+    teddyColors[8] = [184, 117, 255];
+    teddyColors[10] = [68, 42, 107];
+    teddyColors[11] = [138, 57, 243];
+  }
+  const sheets = new Map();
+  let sheet;
   const gw = 16;
   const gh = 26;
   const n = glyphs.length;
@@ -51,13 +64,15 @@ function createOpening(screen, gifts, motion, palette, bearText) {
   const columns = 4;
 
   // Preprint levels of the same characters for shading around folds and seams.
-  function print() {
+  function print(inks) {
+    const sheet = document.createElement('canvas');
+    const type = sheet.getContext('2d');
     sheet.width = columns * n * gw;
-    sheet.height = ((colors.length * hues) / columns) * gh;
+    sheet.height = ((inks.length * hues) / columns) * gh;
     type.textBaseline = 'middle';
     type.textAlign = 'center';
     type.font = 'bold 25px monospace';
-    colors.forEach((color, index) => {
+    inks.forEach((color, index) => {
       for (let l = 0; l < hues; l++) {
         const v = l / 12;
         const highlight = index >= fur ? 94 : 310;
@@ -77,23 +92,29 @@ function createOpening(screen, gifts, motion, palette, bearText) {
         for (let k = 0; k < n; k++) {
           const left = (k + n * (l % columns)) * gw;
           const top = Math.floor((index * hues + l) / columns) * gh;
-          // Solid stitches for the eyes even if the font lacks block characters.
+          // Solid stitches for the name and eyes even if the font lacks block characters.
           if (k === n - 1) type.fillRect(left, top, gw, gh);
           else type.fillText(glyphs[k], left + 0.5 * gw, top + 0.49 * gh);
         }
       }
     });
+    return sheet;
   }
 
-  const light = document.createElement('canvas');
-  light.width = light.height = 192;
-  const lp = light.getContext('2d');
-  const glow = lp.createRadialGradient(96, 96, 0, 96, 96, 96);
-  glow.addColorStop(0, shadeColor(palette.accent, 0.35));
-  glow.addColorStop(0.32, shadeColor(palette.accent, 0, 0.5));
-  glow.addColorStop(1, shadeColor(palette.accent, -0.15, 0));
-  lp.fillStyle = glow;
-  lp.fillRect(0, 0, 192, 192);
+  function makeGlow(original) {
+    const light = document.createElement('canvas');
+    light.width = light.height = 192;
+    const lp = light.getContext('2d');
+    const glow = lp.createRadialGradient(96, 96, 0, 96, 96, 96);
+    glow.addColorStop(0, original ? '#c289ff' : shadeColor(palette.accent, 0.35));
+    glow.addColorStop(0.32, original ? '#a04aff80' : shadeColor(palette.accent, 0, 0.5));
+    glow.addColorStop(1, original ? '#7012e800' : shadeColor(palette.accent, -0.15, 0));
+    lp.fillStyle = glow;
+    lp.fillRect(0, 0, 192, 192);
+    return light;
+  }
+  const light = makeGlow(false);
+  const teddyLight = violet ? makeGlow(true) : light;
 
   const stars = Array.from({ length: 134 }, () => ({
     x: random(),
@@ -117,7 +138,6 @@ function createOpening(screen, gifts, motion, palette, bearText) {
     };
   });
 
-  let printed = false;
   let w, h, ratio, scale, X, Y;
   let boxColor, ribbonColor, source;
   let job = null;
@@ -151,7 +171,10 @@ function createOpening(screen, gifts, motion, palette, bearText) {
 
   function halo(x, y, r, a) {
     pen.globalAlpha = a;
-    pen.drawImage(light, X + scale * (x - r), Y - scale * (y + r), scale * r * 2, scale * r * 2);
+    pen.drawImage(
+      withTeddy ? teddyLight : light,
+      X + scale * (x - r), Y - scale * (y + r), scale * r * 2, scale * r * 2
+    );
     pen.globalAlpha = 1;
   }
 
@@ -341,28 +364,102 @@ function createOpening(screen, gifts, motion, palette, bearText) {
     }
   }
 
-  // Lay the lettering over the raised patch so nicknames and accents fit, too.
-  let label;
-  function drawBearText(opacity) {
-    if (!label || opacity <= 0) return;
-    pen.save();
-    pen.translate(X, Y - label.y * scale);
-    pen.globalAlpha = opacity;
-    pen.textBaseline = 'middle';
-    pen.textAlign = 'center';
-    const width = 1.26 * label.size * scale;
-    const height = 0.46 * label.size * scale;
-    pen.font = 'bold ' + height + 'px monospace';
-    const fit = Math.min(1, width / Math.max(pen.measureText(bearText).width, 1));
-    pen.scale(fit, fit);
-    pen.lineWidth = 0.075 * height;
-    pen.lineJoin = 'round';
-    pen.strokeStyle = 'rgba(24, 10, 23, 0.88)';
-    pen.fillStyle = '#fff9ed';
-    pen.strokeText(bearText, 0, 0);
-    pen.fillText(bearText, 0, 0);
-    pen.restore();
+  // Each character has seven rows. A 1 is one solid stitch in the plush's grid.
+  function makeStitches(text) {
+    const font = {
+      A: '01110 10001 10001 11111 10001 10001 10001',
+      B: '11110 10001 10001 11110 10001 10001 11110',
+      C: '01111 10000 10000 10000 10000 10000 01111',
+      D: '11110 10001 10001 10001 10001 10001 11110',
+      E: '11111 10000 10000 11110 10000 10000 11111',
+      F: '11111 10000 10000 11110 10000 10000 10000',
+      G: '01110 10001 10000 10111 10001 10001 01110',
+      H: '10001 10001 10001 11111 10001 10001 10001',
+      I: '11111 00100 00100 00100 00100 00100 11111',
+      J: '00111 00010 00010 00010 00010 10010 01100',
+      K: '10001 10010 10100 11000 10100 10010 10001',
+      L: '10000 10000 10000 10000 10000 10000 11111',
+      M: '10001 11011 10101 10101 10001 10001 10001',
+      N: '10001 11001 11001 10101 10011 10011 10001',
+      O: '01110 10001 10001 10001 10001 10001 01110',
+      P: '11110 10001 10001 11110 10000 10000 10000',
+      Q: '01110 10001 10001 10001 10101 10010 01101',
+      R: '11110 10001 10001 11110 10100 10010 10001',
+      S: '01111 10000 10000 01110 00001 00001 11110',
+      T: '11111 00100 00100 00100 00100 00100 00100',
+      U: '10001 10001 10001 10001 10001 10001 01110',
+      V: '10001 10001 10001 10001 10001 01010 00100',
+      W: '10001 10001 10001 10101 10101 10101 01010',
+      X: '10001 10001 01010 00100 01010 10001 10001',
+      Y: '10001 10001 01010 00100 00100 00100 00100',
+      Z: '11111 00001 00010 00100 01000 10000 11111',
+      '0': '01110 10001 10011 10101 11001 10001 01110',
+      '1': '00100 01100 00100 00100 00100 00100 01110',
+      '2': '01110 10001 00001 00010 00100 01000 11111',
+      '3': '11110 00001 00001 01110 00001 00001 11110',
+      '4': '00010 00110 01010 10010 11111 00010 00010',
+      '5': '11111 10000 10000 11110 00001 00001 11110',
+      '6': '01110 10000 10000 11110 10001 10001 01110',
+      '7': '11111 00001 00010 00100 01000 01000 01000',
+      '8': '01110 10001 10001 01110 10001 10001 01110',
+      '9': '01110 10001 10001 01111 00001 00001 01110',
+      '-': '000 000 000 111 000 000 000',
+      ' ': '000 000 000 000 000 000 000',
+      "'": '1 1 1 0 0 0 0',
+      '.': '0 0 0 0 0 0 1',
+      '♥': '00000 01010 11111 11111 01110 00100 00000',
+      // Keep the blank template's [name] hint lowercase.
+      '[': '11 10 10 10 10 10 11',
+      ']': '11 01 01 01 01 01 11',
+      n: '00000 00000 10110 11001 10001 10001 10001',
+      a: '0000 0000 0110 0001 0111 1001 0111',
+      m: '00000 00000 11010 10101 10101 10101 10101',
+      e: '0000 0000 0110 1001 1111 1000 0111',
+    };
+    const letters = Array.from(text, ch => font[ch]?.split(' '));
+    if (letters.length && letters.every(Boolean)) {
+      return letters[0].map((_, row) => letters.map(letter => letter[row]).join('0'));
+    }
+
+    // Use the browser's shaping for accents and other scripts, sampled once into stitches.
+    const mask = document.createElement('canvas');
+    const ctx = mask.getContext('2d');
+    const face = 'bold 16px Arial, "Noto Sans", "Noto Sans CJK SC", "Noto Color Emoji", sans-serif';
+    ctx.font = face;
+    mask.width = Math.min(640, Math.ceil(ctx.measureText(text).width) + 4);
+    mask.height = 22;
+    ctx.font = face;
+    ctx.textAlign = 'center';
+    ctx.fillText(text, mask.width / 2, 17, mask.width - 4);
+    const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
+    const lines = [];
+    for (let y = 0; y < mask.height; y++) {
+      let row = '';
+      for (let x = 0; x < mask.width; x++) {
+        row += pixels[(y * mask.width + x) * 4 + 3] >= 96 ? '1' : '0';
+      }
+      lines.push(row);
+    }
+    // A missing system glyph should never leave an empty heart.
+    return lines.some(line => line.includes('1')) ? lines : font['♥'].split(' ');
   }
+
+  const lettering = bearText === CardSettings.placeholder.recipient ? bearText : bearText.toUpperCase();
+  const stitching = makeStitches(lettering);
+  const stitchWidth = Math.min(1, 31 / stitching[0].length);
+  const stitchHeight = Math.min(1, 9 / stitching.length, stitchWidth * 1.35);
+  const stitches = [];
+  for (let j = 0; j < stitching.length; j++) {
+    for (let i = 0; i < stitching[j].length; i++) {
+      if (stitching[j][i] === '1') {
+        const x = (i - (stitching[j].length - 1) / 2) * stitchWidth;
+        const y = (j - (stitching.length - 1) / 2) * stitchHeight;
+        stitches.push({ x, y });
+      }
+    }
+  }
+  const fitsGrid = stitchWidth === 1 && stitchHeight === 1 && stitching[0].length % 2 === 1;
+  let stitchRow;
 
   function teddy(t) {
     if (t < 1.59) return;
@@ -456,7 +553,14 @@ function createOpening(screen, gifts, motion, palette, bearText) {
       }
     }
 
-    if (s > 0.9) label = { y: heartY + 0.078 * my, size: beat };
+    if (s > 0.9) {
+      stitchRow = cy - Math.round((heartY + 0.078) * sy);
+      if (fitsGrid) {
+        for (const { x, y } of stitches) {
+          set((stitchRow + y) * cols + cx + x, 2.34, 9, 15, n - 1);
+        }
+      }
+    }
 
     for (const d of [-1, 1]) {
       body(d * 1.028, -0.196, 2.27, 0.244, 0.341, 0.147, fur, 0.56, -d * 0.28);
@@ -517,32 +621,40 @@ function createOpening(screen, gifts, motion, palette, bearText) {
     ink.fill(0);
     parcel(t, fall);
     bow(t);
-    label = null;
+    stitchRow = null;
     if (withTeddy) teddy(t);
     halo(0, 0, 2.48, (0.15 + 0.2 * Math.exp(-((t - 1.64) ** 2) * 11)) * (1 - dissolve));
     confetti(t, false, 1 - dissolve);
 
     const width = (scale / sx) * 1.076;
     const height = (scale / sy) * 1.038;
-    for (let i = 0; i < ink.length; i++) {
-      if (ink[i]) {
-        const a = speck[i];
-        const out = clamp(dissolve * 1.62 - a * 0.62);
-        const x = ((i % cols) - cx) / sx;
-        const y = (cy - Math.floor(i / cols)) / sy;
-        if (out > 0) pen.globalAlpha = 1 - out;
-        stamp(
-          X + scale * (x + out * (0.38 * x + sin(83 * a) * 0.43)),
-          Y - scale * (y + out * (0.7 + cos(56 * a) * 0.88)),
-          ink[i],
-          width,
-          height
-        );
-        if (out > 0) pen.globalAlpha = 1;
-      }
+    function drawCell(col, row, id, a, sw, sh) {
+      const out = clamp(dissolve * 1.62 - a * 0.62);
+      const x = (col - cx) / sx;
+      const y = (cy - row) / sy;
+      if (out > 0) pen.globalAlpha = 1 - out;
+      stamp(
+        X + scale * (x + out * (0.38 * x + sin(83 * a) * 0.43)),
+        Y - scale * (y + out * (0.7 + cos(56 * a) * 0.88)),
+        id,
+        sw,
+        sh
+      );
+      if (out > 0) pen.globalAlpha = 1;
     }
 
-    drawBearText(1 - dissolve);
+    for (let i = 0; i < ink.length; i++) {
+      if (ink[i]) drawCell(i % cols, Math.floor(i / cols), ink[i], speck[i], width, height);
+    }
+
+    // Longer names use smaller stitches, with the same scatter as the rest of the plush.
+    if (stitchRow !== null && !fitsGrid) {
+      const thread = code(9, 15, n - 1);
+      for (const { x, y } of stitches) {
+        const a = speck[(stitchRow + Math.round(y)) * cols + cx + Math.round(x)];
+        drawCell(cx + x, stitchRow + y, thread, a, width * stitchWidth, height * stitchHeight);
+      }
+    }
     confetti(t, true, 1 - dissolve);
     halo(0, -0.24, 1.49, fall * (1 - dissolve) * (0.12 + 0.04 * sin(6 * t)));
   }
@@ -601,17 +713,16 @@ function createOpening(screen, gifts, motion, palette, bearText) {
       return;
     }
 
-    if (!printed) {
-      print();
-      printed = true;
-    }
+    const inks = withTeddy ? teddyColors : colors;
+    if (!sheets.has(inks)) sheets.set(inks, print(inks));
+    sheet = sheets.get(inks);
     boxColor = index;
     ribbonColor = index + gifts.length;
     source = bounds;
     screen.setAttribute(
       'aria-label',
       withTeddy
-        ? 'A teddy bear holding a heart that says ' + bearText + '. Continue to the letter.'
+        ? 'A teddy bear holding a heart stitched with ' + bearText + '. Continue to the letter.'
         : 'Skip gift opening'
     );
     screen.hidden = false;
