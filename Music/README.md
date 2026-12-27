@@ -1,4 +1,8 @@
-# Optional background music
+# Background music
+
+The card uses **Take A Chance With Me** by NIKI by default. Keep `take-a-chance-with-me.m4a` in this folder to use it. The player loops and shares the same playback position across the tree and the gifts.
+
+## Change the song
 
 1. Add a track you have permission to share to this folder. A simple filename like `song.mp3` works best.
 2. Open `setup.html` in your browser. Under **Music**, enter `Music/song.mp3` and a track label. Match the filename and capitalization exactly.

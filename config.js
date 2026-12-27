@@ -31,8 +31,8 @@ const CHRISTMAS = {
     "rightRibbon": "#E6CCFF"
   },
   "music": {
-    "file": "",
-    "title": "Background music",
+    "file": "Music/take-a-chance-with-me.m4a",
+    "title": "Take A Chance With Me · NIKI",
     "volume": 0.45,
     "autoplay": true
   }

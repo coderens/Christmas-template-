@@ -35,9 +35,11 @@ Select **Colors** and choose a palette. Pick the palette first because it replac
 
 **For a blue card with no sender**, choose **Frost** and clear **Sign-off**. To change just the flowers, teddy, and envelope to blue, keep the other colors and use `#67B7FF`, `#568BE2`, and `#82C9FF` respectively.
 
-## 4. Add music if you want it
+## 4. Keep, change or turn off the music
 
-Leave **Audio file path** empty to hide the music controls. The template includes no recording.
+**Take A Chance With Me** by NIKI is included at `Music/take-a-chance-with-me.m4a`. The card automatically tries to play it at 45% volume and loops the same track across all three gifts. If the browser waits for a gesture, tap the music button or open a gift.
+
+To keep the included song, leave the settings as they are. For a silent card, clear **Audio file path** and save. To use another track, follow these steps.
 
 1. Place an audio file you can share in the [Music](Music/) folder. For example, name it `song.mp3`.
 2. Under **Music**, enter `Music/song.mp3`. Match the folder and filename exactly. Use a local MP3, M4A, WAV, or OGG file. Spotify and YouTube links won’t work.
