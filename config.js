@@ -1,15 +1,14 @@
 // Edit the values below, or open setup.html to make this file with a form.
-// {name} uses the recipient. Leave signoff and music.file empty to omit them.
+// Replace [name] in recipient and {message} in messages. Other [name] tags fill in automatically.
 // Use six-digit hex colors. Each item in messages is one paragraph.
 const CHRISTMAS = {
-  "recipient": "Alex",
+  "recipient": "[name]",
   "signoff": "",
   "title": "Merry Christmas",
-  "flowerCaption": "Tulips for {name}",
-  "greeting": "Merry Christmas, {name}!",
+  "flowerCaption": "Tulips for [name]",
+  "greeting": "Merry Christmas, [name]!",
   "messages": [
-    "I wish I could wrap up all the little moments that made me smile this year and put them under your tree.",
-    "For now, here are a few flowers and a Christmas wish. I hope the year ahead gives us plenty more moments like those."
+    "{message}"
   ],
   "language": "en",
   "bearText": "",

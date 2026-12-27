@@ -14,9 +14,9 @@ No packages, build command or server are required. Drafts stay in the current ta
 
 ## 2. Write the message
 
-1. In **Message**, replace **Alex** with the recipient’s name.
-2. Enter a sign-off such as `With love, Sam ♡`. Leave it blank to hide it on both the letter and the last gift.
-3. Edit the greeting and replace the sample letter. Leave a blank line between paragraphs. Use `{name}` wherever the card should insert the recipient’s name.
+1. In **Message**, type the recipient’s name in the field marked `[name]`. The greeting, flower caption, teddy and final heart update together.
+2. Enter an optional sign-off. Leave it blank to hide it on both the letter and the last gift.
+3. Type your letter in the field marked `{message}`. Leave a blank line between paragraphs. Use `[name]` anywhere in the letter to insert the recipient’s name. Empty recipient and message fields keep their placeholders in the preview and saved template.
 4. Expand **Tree, flowers, teddy & heart** to change the heading, flower caption, and text on either heart. Both hearts use the recipient’s name when left blank. A short nickname works well on the teddy.
 5. Set the letter language to `fil` for Filipino or `en` for English. This helps screen readers. You supply the wording.
 
@@ -67,12 +67,16 @@ Open [config.js](config.js) in your own repository and click the pencil. Edit th
 | `leftPaper`, `leftRibbon`, `middlePaper`, `middleRibbon`, `rightPaper`, `rightRibbon` | Each box and bow, from left to right |
 | `music` | `file` is a local path or `""`. Set `title`, `volume` from 0 to 1, and `autoplay` to `true` or `false`. |
 
-For example, replace only the existing `messages` entry with this block. Keep its final comma because `language` follows it.
+Replace `[name]` only in the `recipient` field and `{message}` in the `messages` list. Keep the `[name]` tags in the greeting and caption so the card fills them in automatically.
 
 ```js
+"recipient": "[name]",
+"signoff": "",
+"title": "Merry Christmas",
+"flowerCaption": "Tulips for [name]",
+"greeting": "Merry Christmas, [name]!",
 "messages": [
-  "Hi {name}! Salamat sa lahat ng tawanan natin ngayong taon.",
-  "I hope your Christmas is full of good food and even better company. ♡"
+  "{message}"
 ],
 ```
 
@@ -89,7 +93,7 @@ Use `\"` for a double quote inside a string and `\n` for a line break. The edito
 
 ### Quick fixes
 
-- **Still seeing Alex?** Check that the new `config.js` sits beside `index.html` and that you committed it to the correct copy. Reload after deployment finishes.
+- **Still seeing placeholders?** Check that the new `config.js` sits beside `index.html` and that you committed it to the correct copy. Reload after deployment finishes.
 - **A gift opens too fast?** Let the middle box finish opening. A second tap skips the teddy. Reduced motion shortens the sequence.
 - **No sound?** Check the path and capitalization, then tap the music button. A blank path hides it. Try MP3 if your device cannot play another format.
 - **Card won’t start?** Keep the extracted folders together. Check for missing commas or quotation marks in `config.js`, or generate a new file with the editor.

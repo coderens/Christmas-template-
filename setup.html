@@ -38,13 +38,13 @@
       <form id="editor" autocomplete="off">
         <section id="message">
           <h2 tabindex="-1">Write your letter</h2>
-          <p>Type <code>{name}</code> wherever you want the recipient’s name to appear.</p>
+          <p>Enter a recipient and a message, or leave them blank to keep the placeholders. Use <code>[name]</code> in your greeting or letter to insert the recipient’s name.</p>
           <div class="pair">
-            <label>Recipient<input name="recipient" required placeholder="Alex" maxlength="50"></label>
-            <label>Sign-off <small>optional</small><input name="signoff" placeholder="With love, Sam ♡" maxlength="70"></label>
+            <label>Recipient<input name="recipient" placeholder="[name]" maxlength="50"></label>
+            <label>Sign-off <small>optional</small><input name="signoff" placeholder="[your name]" maxlength="70"></label>
           </div>
           <label>Greeting<input name="greeting" required></label>
-          <label>Message<textarea name="messages" rows="6" required></textarea></label>
+          <label>Message<textarea name="messages" rows="6" placeholder="{message}"></textarea></label>
           <p class="hint">Leave a blank line between paragraphs.</p>
           <details>
             <summary>Tree, flowers, teddy &amp; heart</summary>

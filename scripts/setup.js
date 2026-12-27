@@ -28,7 +28,10 @@
   }
   const initial = CardSettings.normalize(warning.hidden ? CHRISTMAS : {});
   for (const key of textFields) field(key).value = initial[key];
-  field('messages').value = initial.messages.join('\n\n');
+  // Native hints disappear when the user types. Empty fields export the template tokens.
+  if (initial.recipient === CardSettings.placeholder.recipient) field('recipient').value = '';
+  const message = initial.messages.join('\n\n');
+  field('messages').value = message === CardSettings.placeholder.message ? '' : message;
   field('file').value = initial.music.file;
   field('track').value = initial.music.title;
   field('volume').value = Math.round(initial.music.volume * 100);
@@ -102,7 +105,7 @@
   function sourceCode() {
     return [
       '// Edit the values below, or open setup.html to make this file with a form.',
-      '// {name} uses the recipient. Leave signoff and music.file empty to omit them.',
+      '// Replace [name] in recipient and {message} in messages. Other [name] tags fill in automatically.',
       '// Use six-digit hex colors. Each item in messages is one paragraph.',
       'const CHRISTMAS = ' + JSON.stringify(draft(), null, 2) + ';',
       '',
@@ -120,9 +123,7 @@
     const path = field('file').value.trim();
     field('file').setCustomValidity(!path || CardSettings.isMusicPath(path) ? ''
       : 'Use a file such as Music/song.mp3, or leave this empty for no music.');
-    for (const key of ['recipient', 'messages', 'greeting']) {
-      field(key).setCustomValidity(field(key).value.trim() ? '' : 'Please fill in this field.');
-    }
+    field('greeting').setCustomValidity(field('greeting').value.trim() ? '' : 'Please enter a greeting.');
   }
 
   function show(id) {

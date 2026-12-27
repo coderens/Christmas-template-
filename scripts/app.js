@@ -2,8 +2,9 @@
 function startChristmasCard(source) {
   const card = CardSettings.normalize(source);
   const colors = CardColors.apply(card.colors);
-  const format = text => text.replaceAll('{name}', () => card.recipient);
-  const bearText = format(card.bearText || '{name}');
+  // Also support the original {name} spelling in previously saved cards.
+  const format = text => text.replace(/\[name\]|\{name\}/g, () => card.recipient);
+  const bearText = card.bearText ? format(card.bearText) : card.recipient;
   const gifts = [
     { name: 'flowers', paper: colors.leftPaper, ribbon: colors.leftRibbon, height: 1.68, yaw: -0.48 },
     { name: 'letter', paper: colors.middlePaper, ribbon: colors.middleRibbon, height: 1.56, yaw: 0.29 },
@@ -22,7 +23,7 @@ function startChristmasCard(source) {
   document.title = format(card.greeting);
   byId('title').textContent = format(card.title);
   byId('badge').textContent = format(card.flowerCaption);
-  byId('name').textContent = format(card.heartText || '{name}');
+  byId('name').textContent = card.heartText ? format(card.heartText) : card.recipient;
   byId('note').lang = card.language;
   byId('greeting').textContent = format(card.greeting);
   for (const message of card.messages) {

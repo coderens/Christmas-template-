@@ -1,5 +1,6 @@
 // Shared by the card and the editor. Only config.js needs to change between cards.
 const CardSettings = (() => {
+  const placeholder = { recipient: '[name]', message: '{message}' };
   const labels = {
     accent: 'Text & glow', flowers: 'Tulips', teddy: 'Teddy bear', envelope: 'Envelope',
     heart: 'Hearts', tree: 'Tree', garland: 'Garland', star: 'Star & lights',
@@ -10,21 +11,22 @@ const CardSettings = (() => {
   function normalize(source) {
     const text = (value, fallback = '') =>
       typeof value === 'string' && value.trim() ? value.trim() : fallback;
-    const recipient = text(source.recipient, 'You');
+    const recipient = text(source.recipient, placeholder.recipient);
     const colors = {};
     for (const key of Object.keys(labels)) {
       const hex = text(source.colors?.[key]);
       colors[key] = /^#[0-9a-f]{6}$/i.test(hex) ? hex.toUpperCase() : '#AD71FF';
     }
     const music = source.music || {};
-    const messages = Array.isArray(source.messages) ? source.messages : [source.messages];
+    const lines = Array.isArray(source.messages) ? source.messages : [source.messages];
+    const messages = lines.map(line => text(line)).filter(Boolean);
     return {
       recipient,
       signoff: text(source.signoff),
       title: text(source.title, 'Merry Christmas'),
-      flowerCaption: text(source.flowerCaption, 'Tulips for {name}'),
-      greeting: text(source.greeting, 'Merry Christmas, {name}!'),
-      messages: messages.map(line => text(line)).filter(Boolean),
+      flowerCaption: text(source.flowerCaption, 'Tulips for [name]'),
+      greeting: text(source.greeting, 'Merry Christmas, [name]!'),
+      messages: messages.length ? messages : [placeholder.message],
       language: text(source.language, 'en'),
       bearText: text(source.bearText),
       heartText: text(source.heartText),
@@ -47,5 +49,5 @@ const CardSettings = (() => {
   const targetOrigin = local ? '*' : location.origin;
   const sameOrigin = origin =>
     local ? origin === 'null' || origin === 'file://' : origin === location.origin;
-  return { labels, normalize, isMusicPath, targetOrigin, sameOrigin };
+  return { labels, placeholder, normalize, isMusicPath, targetOrigin, sameOrigin };
 })();
