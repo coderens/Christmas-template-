@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Merry Christmas</title>
+  <meta name="description" content="A Christmas tree with three presents to open.">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles/card.css">
+  <link rel="stylesheet" href="./styles/letter.css">
+  <!-- Ordered deferred scripts also work when opening a downloaded card offline. -->
+  <script defer src="./config.js"></script>
+  <script defer src="./scripts/settings.js"></script>
+  <script defer src="./scripts/colors.js"></script>
+  <script defer src="./scripts/math.js"></script>
+  <script defer src="./scripts/particles/shaders.js"></script>
+  <script defer src="./scripts/particles/models.js"></script>
+  <script defer src="./scripts/particles/renderer.js"></script>
+  <script defer src="./scripts/presents.js"></script>
+  <script defer src="./scripts/tree.js"></script>
+  <script defer src="./scripts/opening.js"></script>
+  <script defer src="./scripts/letter.js"></script>
+  <script defer src="./scripts/music.js"></script>
+  <script defer src="./scripts/app.js"></script>
+</head>
+<body>
+
+  <!-- Main Christmas Tree View -->
+  <main id="christmas">
+    <h1 id="title">Merry Christmas</h1>
+    <div id="pine">
+      <canvas id="ascii" role="img" aria-label="A rotating Christmas tree made of text characters, with tulips, garland and a star. Drag to turn it or tap to replay."></canvas>
+      <div id="parcels" role="group" aria-label="Three Christmas presents">
+        <button class="present" aria-label="Open present 1">
+          <canvas width="280" height="280" aria-hidden="true"></canvas>
+        </button>
+        <button id="open-mail" class="present" aria-label="Open present 2" aria-haspopup="dialog" aria-controls="mail">
+          <canvas width="280" height="280" aria-hidden="true"></canvas>
+        </button>
+        <button class="present" aria-label="Open present 3">
+          <canvas width="280" height="280" aria-hidden="true"></canvas>
+        </button>
+      </div>
+    </div>
+    <p id="tap">Tap a present to open it</p>
+  </main>
+
+  <!-- Unwrap Animation Overlay -->
+  <button type="button" id="unwrap" hidden aria-label="Skip gift opening">
+    <canvas aria-hidden="true"></canvas>
+  </button>
+
+  <!-- 3D Flowers View -->
+  <div id="flowers" hidden>
+    <canvas id="gl" role="img" aria-label="Five luminous tulips on gently curved green stems. Drag to rotate."></canvas>
+    <h2 id="badge">flowers for you</h2>
+    <div id="hint">
+      <span class="desktop">Drag to rotate<i>·</i>Scroll to zoom</span>
+      <span class="mobile">Drag to rotate<i>·</i>Pinch to zoom</span>
+    </div>
+  </div>
+
+  <!-- Surprise Heart View -->
+  <section id="surprise" hidden aria-label="A surprise for you">
+    <div id="sky">
+      <span id="name"></span>
+    </div>
+    <p id="signature" hidden></p>
+  </section>
+
+  <!-- Return to Tree Button -->
+  <button id="exit" hidden aria-label="Return to the Christmas tree"></button>
+
+  <!-- Letter Dialog -->
+  <dialog id="mail" aria-label="A letter for you">
+    <div id="mail-actions">
+      <button type="button" id="replay-mail" class="mail-action">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/>
+        </svg>
+        <span>Read now</span>
+      </button>
+      <button type="button" id="close-mail" class="mail-action" autofocus aria-label="Close letter and return to tree">
+        <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div id="mail-reader" tabindex="0" role="region" aria-label="Letter">
+      <div id="mail-scene">
+        <canvas id="mail-canvas" aria-hidden="true"></canvas>
+        <div id="letter">
+          <div id="tulip-space" aria-hidden="true"></div>
+          <article id="note" aria-labelledby="greeting">
+            <h1 id="greeting"></h1>
+            <div id="signoff" hidden></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript>
+    <p>Enable JavaScript to view the flowers and letter.</p>
+  </noscript>
+
+  <!-- Music Control & Audio Element -->
+  <button type="button" id="sound" class="sound" hidden aria-label="Play background music">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+      <g class="note">
+        <path d="M8 5.5 21 2.6v3.9L8 9.4z"/>
+        <path d="M9 7v11m11-13v10" stroke="currentColor" stroke-width="2"/>
+        <ellipse cx="6.4" cy="18.4" rx="3.6" ry="2.9" transform="rotate(-19 6.4 18.4)"/>
+        <ellipse cx="17.4" cy="15.4" rx="3.6" ry="2.9" transform="rotate(-19 17.4 15.4)"/>
+      </g>
+      <path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+    </svg>
+  </button>
+
+  <audio hidden id="song" loop playsinline preload="none"></audio>
+  <p id="config-error" role="alert" hidden>Check the quotes and commas in config.js, then refresh the card.</p>
+</body>
+</html>

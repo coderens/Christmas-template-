@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Christmas card studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles/setup.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./scripts/settings.js"></script>
+  <script defer src="./scripts/setup.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 48 56" fill="none" aria-hidden="true">
+        <path fill="#b44a37" d="m24 1 2 5 6 .5-4.5 4 1.5 5.5-5-3-5 3 1.5-5.5-4.5-4 6-.5Z"/>
+        <path stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" d="m24 16-12 13 7-1-12 11 10-2L4 48q20-5 40 0L31 37l10 2-12-11 7 1-12-13Zm0 29v10"/>
+        <circle cx="24" cy="28" r="2" fill="#b44a37"/><circle cx="18" cy="39" r="2" fill="#b44a37"/><circle cx="29" cy="35" r="2" fill="#b44a37"/>
+      </svg>
+      <h1>Christmas card studio</h1>
+    </div>
+    <button type="button" id="preview-mobile" class="secondary">Preview</button>
+    <p>Make a card for someone special</p>
+  </header>
+
+  <main>
+    <div class="editor">
+      <nav aria-label="Card setup">
+        <button type="button" data-step="message" aria-current="step"><span>1</span>Message</button>
+        <button type="button" data-step="colors"><span>2</span>Colors</button>
+        <button type="button" data-step="music"><span>3</span>Music</button>
+        <button type="button" data-step="save"><span>4</span>Save</button>
+      </nav>
+      <noscript>Enable JavaScript to edit and preview your card.</noscript>
+      <p id="warning" role="alert" hidden></p>
+      <form id="editor" autocomplete="off">
+        <section id="message">
+          <h2 tabindex="-1">Write your letter</h2>
+          <p>Type <code>{name}</code> wherever you want the recipient’s name to appear.</p>
+          <div class="pair">
+            <label>Recipient<input name="recipient" required placeholder="Alex" maxlength="50"></label>
+            <label>Sign-off <small>optional</small><input name="signoff" placeholder="With love, Sam ♡" maxlength="70"></label>
+          </div>
+          <label>Greeting<input name="greeting" required></label>
+          <label>Message<textarea name="messages" rows="6" required></textarea></label>
+          <p class="hint">Leave a blank line between paragraphs.</p>
+          <details>
+            <summary>Tree, flowers, teddy &amp; heart</summary>
+            <label>Tree heading<input name="title" maxlength="45"></label>
+            <label>Flower caption<input name="flowerCaption" maxlength="55"></label>
+            <div class="pair">
+              <label>Teddy’s heart<input name="bearText" placeholder="Use recipient" maxlength="18"></label>
+              <label>Final heart<input name="heartText" placeholder="Use recipient" maxlength="30"></label>
+            </div>
+            <p class="hint">Both hearts use the recipient’s name by default. For a long name, try a short nickname on the teddy.</p>
+            <label>Letter language code<input name="language" placeholder="en" maxlength="16"></label>
+            <p class="hint">Use en for English or fil for Filipino. This helps screen readers pronounce your letter.</p>
+          </details>
+          <footer><button type="button" class="primary" data-step="colors">Choose colors →</button></footer>
+        </section>
+
+        <section id="colors" hidden>
+          <h2 tabindex="-1">Choose your colors</h2>
+          <p>Pick a palette to change all colors at once, or edit any swatch below.</p>
+          <div id="presets" role="group" aria-label="Color palettes"></div>
+          <div id="swatches" class="pair"></div>
+          <details>
+            <summary>Tree, lights &amp; wrapping paper</summary>
+            <div id="wrapping" class="pair"></div>
+          </details>
+          <footer>
+            <button type="button" class="back" data-step="message">← Back</button>
+            <button type="button" class="primary" data-step="music">Set up music →</button>
+          </footer>
+        </section>
+
+        <section id="music" hidden>
+          <h2 tabindex="-1">Add music <em>if you like</em></h2>
+          <p>Leave the path empty for a silent card. To play a track, put an audio file you can share in the <code>Music</code> folder next to <code>index.html</code>.</p>
+          <label>Audio file path<input name="file" placeholder="Music/song.mp3" spellcheck="false" autocapitalize="none"></label>
+          <p class="hint">Match the filename exactly, including uppercase letters. Streaming links won’t play here.</p>
+          <label>Track label<input name="track" placeholder="Background music"></label>
+          <label>Volume <output id="level"></output><input type="range" min="0" max="100" name="volume"></label>
+          <label class="check"><input type="checkbox" name="autoplay">Start automatically when the browser allows it</label>
+          <p>Some phones wait for a tap. The music button works from the tree and inside the letter.</p>
+          <footer>
+            <button type="button" class="back" data-step="colors">← Back</button>
+            <button type="button" class="primary" data-step="save">Review &amp; save →</button>
+          </footer>
+        </section>
+
+        <section id="save" hidden>
+          <h2 tabindex="-1">Save your card</h2>
+          <p>Try each gift in the preview, then save the settings to your own copy.</p>
+          <ol>
+            <li><strong>Download the settings.</strong> Replace the old <code>config.js</code> beside <code>index.html</code>. Keep the exact filename.</li>
+            <li><strong>Open index.html</strong> to check your card. If you chose music, include its file in <code>Music</code>.</li>
+            <li><strong>Using GitHub?</strong> Copy the settings, replace the entire contents of <code>config.js</code> in your copy and commit. The README covers publishing.</li>
+          </ol>
+          <div class="actions">
+            <button type="button" class="primary" id="download">Download config.js</button>
+            <button type="button" class="secondary" id="copy">Copy settings</button>
+          </div>
+          <p role="status" id="notice"></p>
+          <details id="source">
+            <summary>View settings</summary>
+            <textarea readonly id="code" aria-label="Generated config.js" rows="10" spellcheck="false"></textarea>
+          </details>
+          <p>Edits stay in this tab until you save them. Anyone with access to a published card can read the letter.</p>
+          <footer><button type="button" class="back" data-step="music">← Back</button></footer>
+        </section>
+      </form>
+    </div>
+    <aside id="preview" aria-label="Card preview">
+      <div class="preview-head">
+        <strong>Card preview</strong>
+        <button type="button" id="refresh">↻ Refresh preview</button>
+        <button type="button" id="close-preview">Done</button>
+      </div>
+      <div id="screen"></div>
+      <p id="preview-note" aria-live="polite">Open a gift to try it here.</p>
+    </aside>
+  </main>
+</body>
+</html>
